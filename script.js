@@ -106,7 +106,17 @@ function renderStepScreen() {
   document.getElementById('screen-' + field).classList.add('active');
 
   if (field === 'area') renderChoiceStep('area', AREA_STEP_OPTIONS, 'options-area');
-  if (field === 'category') renderChoiceStep('category', CATEGORY_STEP_OPTIONS, 'options-category');
+  if (field === 'category') {
+    // Only offer categories that actually have places in the chosen area, so a
+    // pick of area + category can never come back empty (and never needs to
+    // quietly widen to another area).
+    const available = CATEGORY_STEP_OPTIONS.filter((opt) =>
+      opt.value === null ||
+      PLACES.some((p) => (!state.area || p.area === state.area) && CATEGORY_DISPLAY[p.category] === opt.value)
+    );
+    if (state.category && !available.some((opt) => opt.value === state.category)) state.category = null;
+    renderChoiceStep('category', available, 'options-category');
+  }
   if (field === 'vibe') renderVibeOptions();
   if (field === 'musthaves') renderMustHaveOptions();
 
